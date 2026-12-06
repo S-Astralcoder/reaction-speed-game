@@ -37,8 +37,8 @@ bool WAITING_FOR_REACTION_CLICK = false;
 int CURRENT_ROUND = 0;
 double TOP_REACTION_TIME = -1;
 
-unsigned long NEXT_REACTION_SIGNAL = -1;
-unsigned long PREVIOUS_REACTION_SIGNAL = -1;
+unsigned long NEXT_REACTION_SIGNAL = 0;
+unsigned long PREVIOUS_REACTION_SIGNAL = 0;
 
 void setup(){
     Serial.begin(115200);
@@ -60,6 +60,7 @@ void loop(){
         display_welcome_and_press_to_start();
         while(digitalRead(BUTTON)) delay(100);
         GAME_STARTED = true;
+        while(!digitalRead(BUTTON));
     }
     else {
         if (CURRENT_ROUND <= 10){
@@ -68,7 +69,8 @@ void loop(){
                 CURRENT_ROUND += 1;
                 display_get_ready();
             }
-            if (!WAITING_FOR_REACTION_CLICK && NEXT_REACTION_SIGNAL > PREVIOUS_REACTION_SIGNAL){
+            unsigned long CURRENT_TIME = millis();
+            if (!WAITING_FOR_REACTION_CLICK && NEXT_REACTION_SIGNAL > CURRENT_TIME){
                 display_go();
                 WAITING_FOR_REACTION_CLICK = true;
             }
@@ -77,6 +79,7 @@ void loop(){
                 if(!WAITING_FOR_REACTION_CLICK){
                     display_to_early_you_lose();
                     GAME_STARTED = false;
+                    WAITING_FOR_REACTION_CLICK = false;
                     CURRENT_ROUND = 0;
                 }
                 else {
