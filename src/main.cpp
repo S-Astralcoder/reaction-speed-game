@@ -65,23 +65,25 @@ void loop(){
     if (start_game){
     if (round_count <= 10){
         if (next_trigger_signal == previous_trigger_signal){
-            next_trigger_signal = millis() + random(2000, 4000);
+            next_trigger_signal = millis() + random(2000, 5000);
             round_count += 1;
+            Serial.println("Go");
         }
         unsigned long current_time = millis();
-        if (current_time >= next_trigger_signal && next_trigger_signal != previous_trigger_signal && !triggered){
+        if (current_time >= next_trigger_signal && !triggered){
             // trigger signal for press
             triggered = true;
             digitalWrite(LED, HIGH);
 
             // OLED 'GO' Signal
         }
-
+        Serial.println(digitalRead(BUTTON));
         if (triggered && !digitalRead(BUTTON)){
             reaction_tracker.push_back(millis() - next_trigger_signal);
             triggered = false;
-
+            previous_trigger_signal = next_trigger_signal;
             digitalWrite(LED, LOW);
+
 
             // OLED 'WAIT' signal
         }
