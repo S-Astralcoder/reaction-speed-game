@@ -70,7 +70,7 @@ void loop(){
                 display_get_ready();
             }
             unsigned long CURRENT_TIME = millis();
-            if (!WAITING_FOR_REACTION_CLICK && NEXT_REACTION_SIGNAL > CURRENT_TIME){
+            if (!WAITING_FOR_REACTION_CLICK && NEXT_REACTION_SIGNAL < CURRENT_TIME){
                 display_go();
                 WAITING_FOR_REACTION_CLICK = true;
             }
@@ -81,11 +81,13 @@ void loop(){
                     GAME_STARTED = false;
                     WAITING_FOR_REACTION_CLICK = false;
                     CURRENT_ROUND = 0;
+                    delay(500);
                 }
                 else {
                     REACTION_TIME_TRACKER_LIST.push_back(millis() - NEXT_REACTION_SIGNAL);
                     WAITING_FOR_REACTION_CLICK = false;
                     PREVIOUS_REACTION_SIGNAL = NEXT_REACTION_SIGNAL;
+                    delay(500);
                 }
 
             }
@@ -99,7 +101,7 @@ void loop(){
             display_final_score(average_reaction_time);
             GAME_STARTED = false;
             CURRENT_ROUND = 0;
-            delay(2000);
+            while(digitalRead(BUTTON)) delay(100);
         }
 
     }
