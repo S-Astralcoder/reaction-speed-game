@@ -4,6 +4,7 @@
 #include<Adafruit_SSD1306.h>
 #include <vector>
 #include <numeric>
+#include "bitmap.h"
 
 void display_welcome_and_press_to_start();
 void display_get_ready();
@@ -103,15 +104,117 @@ void loop(){
 
 void display_welcome_and_press_to_start()
 {
+    display.clearDisplay();
+    display.drawBitmap(0, 0, BMP_WELCOME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
 
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_BLACK);
+    display.setCursor(22, 6);
+    display.print(F("REACTION SPEED"));
+
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(56, 23);
+    display.print(F("TEST YOUR"));
+    display.setCursor(59, 34);
+    display.print(F("REFLEXES"));
+
+    display.setCursor(25, 51);
+    display.print(F("PRESS TO START"));
+    display.display();
 }
 
 void display_get_ready()
 {
     digitalWrite(LED, LOW);
+    display.clearDisplay();
+    display.drawBitmap(0, 0, BMP_GET_READY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(53, 21);
+    display.print(F("GET READY!"));
+
+    display.setCursor(54, 34);
+    display.print(F("ROUND "));
+    display.print(CURRENT_ROUND);
+    display.print(F("/"));
+    display.print(MAX_ROUND);
+    display.display();
 }
 
 void display_go()
 {
     digitalWrite(LED, HIGH);
+    display.clearDisplay();
+    display.drawBitmap(0, 0, BMP_GO, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+
+    display.setTextSize(2);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(63, 24);
+    display.print(F("GO!"));
+    display.display();
+}
+
+void display_to_early_you_lose()
+{
+    digitalWrite(LED, LOW);
+    display.clearDisplay();
+    display.drawBitmap(0, 0, BMP_TOO_EARLY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(52, 19);
+    display.print(F("TOO EARLY!"));
+    display.setCursor(55, 37);
+    display.print(F("YOU LOSE!"));
+    display.display();
+    delay(1500);
+}
+
+void display_final_score(const double &average_reaction_time)
+{
+    digitalWrite(LED, LOW);
+    display.clearDisplay();
+    display.drawBitmap(0, 0, BMP_SCORE_FRAME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+
+    const bool is_new_record = (TOP_REACTION_TIME < 0 || average_reaction_time <= TOP_REACTION_TIME);
+
+    // Top banner title
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_BLACK);
+    display.setCursor(31, 6);
+    display.print(is_new_record ? F("NEW RECORD!") : F("FINAL SCORE"));
+
+    // Trophy pedestal badge
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(11, 45);
+    display.print(MAX_ROUND);
+    display.print(F("R"));
+
+    // Current Average card
+    display.setTextColor(SSD1306_BLACK);
+    display.setCursor(40, 23);
+    display.print(F("AVG"));
+
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(72, 23);
+    display.print(average_reaction_time, 3);
+    display.print(F("s"));
+
+    // Top (Best) Average card
+    display.setTextColor(SSD1306_BLACK);
+    display.setCursor(40, 44);
+    display.print(F("TOP"));
+
+    display.setTextColor(SSD1306_WHITE);
+    if (TOP_REACTION_TIME >= 0) {
+        display.setCursor(72, 44);
+        display.print(TOP_REACTION_TIME, 3);
+        display.print(F("s"));
+    } else {
+        display.setCursor(81, 44);
+        display.print(F("---"));
+    }
+
+    display.display();
 }
