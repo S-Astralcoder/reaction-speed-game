@@ -10,7 +10,7 @@
 #define RST -1
 
 #define DISPLAY_WIDTH 128
-#define DISPLAY_HEIGHT 32
+#define DISPLAY_HEIGHT 64
 
 #define LED 4
 #define BUTTON 16
@@ -210,46 +210,52 @@ void setup(){
     pinMode(LED, OUTPUT);
     pinMode(BUTTON, INPUT_PULLUP);
     reaction_tracker.reserve(10);
+
+    delay(1000);
 }
 
 
 void loop(){
     if (start_game){
-    if (round_count <= 10){
-        if (next_trigger_signal == previous_trigger_signal){
-            next_trigger_signal = millis() + random(2000, 5000);
-            round_count += 1;
-            Serial.println("Go");
+        if (round_count <= 10){
+            if (next_trigger_signal == previous_trigger_signal){
+                next_trigger_signal = millis() + random(2000, 5000);
+                round_count += 1;
+                display_wait();
+            }
+            unsigned long current_time = millis();
+            if (current_time >= next_trigger_signal && !triggered){
+                // trigger signal for press
+                triggered = true;
+                digitalWrite(LED, HIGH);
+
+                // OLED 'GO' Signal
+                display_go();
+            }
+            Serial.println(digitalRead(BUTTON));
+            if (triggered && !digitalRead(BUTTON)){
+                reaction_tracker.push_back(millis() - next_trigger_signal);
+                triggered = false;
+                previous_trigger_signal = next_trigger_signal;
+                digitalWrite(LED, LOW);
+
+                display_wait();
+            }
         }
-        unsigned long current_time = millis();
-        if (current_time >= next_trigger_signal && !triggered){
-            // trigger signal for press
-            triggered = true;
-            digitalWrite(LED, HIGH);
-
-            // OLED 'GO' Signal
-        }
-        Serial.println(digitalRead(BUTTON));
-        if (triggered && !digitalRead(BUTTON)){
-            reaction_tracker.push_back(millis() - next_trigger_signal);
-            triggered = false;
-            previous_trigger_signal = next_trigger_signal;
-            digitalWrite(LED, LOW);
-
-
-            // OLED 'WAIT' signal
+        else {
+            start_game = false;
+            round_count = 0;
+            double total_reaction_time = std::accumulate(reaction_tracker.begin(), reaction_tracker.end(), 0);
+            double average_reaction_time = (total_reaction_time / 1000) / 10.0;
+            if (average_reaction_time < top_average_reaction_time){
+                top_average_reaction_time = average_reaction_time;
+            }
+            display_final_score(average_reaction_time);
+            while(digitalRead(LED));
         }
     }
-    else {
-        start_game = false;
-        double total_reaction_time = std::accumulate(reaction_tracker.begin(), reaction_tracker.end(), 0);
-        double average_reaction_time = (total_reaction_time / 1000) / 10.0;
-        if (average_reaction_time < top_average_reaction_time){
-            top_average_reaction_time = average_reaction_time;
-        }
-
-    }}
     if (!start_game){
+        display_welcome_and_press_to_start();
         while (true) {
             if(!digitalRead(LED)){
                 start_game = true;
