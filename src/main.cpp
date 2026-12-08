@@ -1,10 +1,11 @@
 #include <Arduino.h>
 #include<Wire.h>
 #include <Adafruit_GFX.h>
-#include<Adafruit_SSD1306.h>
 #include <vector>
 #include <numeric>
 #include "bitmap.h"
+#include <Adafruit_SH110X.h>
+
 
 void display_welcome_and_press_to_start();
 void display_get_ready();
@@ -24,7 +25,7 @@ void display_final_score(const double &average_reaction_time);
 #define LED 4
 #define BUTTON 16
 
-Adafruit_SSD1306 display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, RST);
+Adafruit_SH1106G display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, RST);
 
 
 const int MAX_ROUND = 10; // max number of rounds for reaction time
@@ -43,14 +44,16 @@ unsigned long PREVIOUS_REACTION_SIGNAL = 0;
 void setup(){
     Serial.begin(115200);
     Wire.begin(SDL, SCL);
-    while (!display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+    while (!display.begin(0x3C, true)) {
         Serial.println("Failed to Connect to SSD1306!");
         delay(100);
     }
+    Serial.println("OLED Deleteted!");
 
     pinMode(LED, OUTPUT);
     pinMode(BUTTON, INPUT_PULLUP);
     REACTION_TIME_TRACKER_LIST.reserve(MAX_ROUND);
+    Serial.println("Setup Complete!");
 }
 
 
@@ -110,14 +113,14 @@ void loop(){
 void display_welcome_and_press_to_start()
 {
     display.clearDisplay();
-    display.drawBitmap(0, 0, BMP_WELCOME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+    display.drawBitmap(0, 0, BMP_WELCOME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SH110X_WHITE);
 
     display.setTextSize(1);
-    display.setTextColor(SSD1306_BLACK);
+    display.setTextColor(SH110X_BLACK);
     display.setCursor(22, 6);
     display.print(F("REACTION SPEED"));
 
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(56, 23);
     display.print(F("TEST YOUR"));
     display.setCursor(59, 34);
@@ -132,10 +135,10 @@ void display_get_ready()
 {
     digitalWrite(LED, LOW);
     display.clearDisplay();
-    display.drawBitmap(0, 0, BMP_GET_READY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+    display.drawBitmap(0, 0, BMP_GET_READY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SH110X_WHITE);
 
     display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(53, 21);
     display.print(F("GET READY!"));
 
@@ -151,10 +154,10 @@ void display_go()
 {
     digitalWrite(LED, HIGH);
     display.clearDisplay();
-    display.drawBitmap(0, 0, BMP_GO, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+    display.drawBitmap(0, 0, BMP_GO, DISPLAY_WIDTH, DISPLAY_HEIGHT, SH110X_WHITE);
 
     display.setTextSize(2);
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(63, 24);
     display.print(F("GO!"));
     display.display();
@@ -164,10 +167,10 @@ void display_to_early_you_lose()
 {
     digitalWrite(LED, LOW);
     display.clearDisplay();
-    display.drawBitmap(0, 0, BMP_TOO_EARLY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+    display.drawBitmap(0, 0, BMP_TOO_EARLY, DISPLAY_WIDTH, DISPLAY_HEIGHT, SH110X_WHITE);
 
     display.setTextSize(1);
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(52, 19);
     display.print(F("TOO EARLY!"));
     display.setCursor(55, 37);
@@ -180,38 +183,38 @@ void display_final_score(const double &average_reaction_time)
 {
     digitalWrite(LED, LOW);
     display.clearDisplay();
-    display.drawBitmap(0, 0, BMP_SCORE_FRAME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SSD1306_WHITE);
+    display.drawBitmap(0, 0, BMP_SCORE_FRAME, DISPLAY_WIDTH, DISPLAY_HEIGHT, SH110X_WHITE);
 
     const bool is_new_record = (TOP_REACTION_TIME < 0 || average_reaction_time <= TOP_REACTION_TIME);
 
     // Top banner title
     display.setTextSize(1);
-    display.setTextColor(SSD1306_BLACK);
+    display.setTextColor(SH110X_BLACK);
     display.setCursor(31, 6);
     display.print(is_new_record ? F("NEW RECORD!") : F("FINAL SCORE"));
 
     // Trophy pedestal badge
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(11, 45);
     display.print(MAX_ROUND);
     display.print(F("R"));
 
     // Current Average card
-    display.setTextColor(SSD1306_BLACK);
+    display.setTextColor(SH110X_BLACK);
     display.setCursor(40, 23);
     display.print(F("AVG"));
 
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     display.setCursor(72, 23);
     display.print(average_reaction_time, 3);
     display.print(F("s"));
 
     // Top (Best) Average card
-    display.setTextColor(SSD1306_BLACK);
+    display.setTextColor(SH110X_BLACK);
     display.setCursor(40, 44);
     display.print(F("TOP"));
 
-    display.setTextColor(SSD1306_WHITE);
+    display.setTextColor(SH110X_WHITE);
     if (TOP_REACTION_TIME >= 0) {
         display.setCursor(72, 44);
         display.print(TOP_REACTION_TIME, 3);
