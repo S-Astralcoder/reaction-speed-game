@@ -23,7 +23,7 @@ void display_final_score(const double &average_reaction_time);
 #define DISPLAY_HEIGHT 64
 
 #define LED 4
-#define BUTTON 16
+#define TOUCH_SENSOR 18
 
 Adafruit_SH1106G display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, RST);
 
@@ -51,7 +51,7 @@ void setup(){
     Serial.println("OLED Deleteted!");
 
     pinMode(LED, OUTPUT);
-    pinMode(BUTTON, INPUT_PULLUP);
+    pinMode(TOUCH_SENSOR, INPUT);
     REACTION_TIME_TRACKER_LIST.reserve(MAX_ROUND);
     Serial.println("Setup Complete!");
 }
@@ -61,9 +61,9 @@ void loop(){
     if(!GAME_STARTED){
         delay(100);
         display_welcome_and_press_to_start();
-        while(digitalRead(BUTTON)) delay(100);
+        while(!digitalRead(TOUCH_SENSOR)) delay(100);
         GAME_STARTED = true;
-        while(!digitalRead(BUTTON));
+        while(digitalRead(TOUCH_SENSOR));
     }
     else {
         if (CURRENT_ROUND <= 10){
@@ -78,7 +78,7 @@ void loop(){
                 WAITING_FOR_REACTION_CLICK = true;
             }
 
-            if (!digitalRead(BUTTON)){
+            if (digitalRead(TOUCH_SENSOR)){
                 if(!WAITING_FOR_REACTION_CLICK){
                     display_to_early_you_lose();
                     GAME_STARTED = false;
@@ -104,7 +104,7 @@ void loop(){
             display_final_score(average_reaction_time);
             GAME_STARTED = false;
             CURRENT_ROUND = 0;
-            while(digitalRead(BUTTON)) delay(100);
+            while(!digitalRead(TOUCH_SENSOR)) delay(100);
         }
 
     }
