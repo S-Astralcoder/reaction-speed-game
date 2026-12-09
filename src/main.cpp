@@ -28,7 +28,7 @@ void display_final_score(const double &average_reaction_time);
 Adafruit_SH1106G display(DISPLAY_WIDTH, DISPLAY_HEIGHT, &Wire, RST);
 
 
-const int MAX_ROUND = 10; // max number of rounds for reaction time
+const int MAX_ROUND = 3; // max number of rounds for reaction time
 
 // Game valuables
 std::vector<int> REACTION_TIME_TRACKER_LIST = {}; // stores the per round reaction speed of entire round
@@ -61,12 +61,16 @@ void loop(){
     if(!GAME_STARTED){
         delay(100);
         display_welcome_and_press_to_start();
+        REACTION_TIME_TRACKER_LIST.clear();
+        PREVIOUS_REACTION_SIGNAL = 0;
+        NEXT_REACTION_SIGNAL = 0;
+
         while(!digitalRead(TOUCH_SENSOR)) delay(100);
         GAME_STARTED = true;
         while(digitalRead(TOUCH_SENSOR));
     }
     else {
-        if (CURRENT_ROUND <= 10){
+        if (CURRENT_ROUND <= MAX_ROUND){
             if (NEXT_REACTION_SIGNAL == PREVIOUS_REACTION_SIGNAL){
                 NEXT_REACTION_SIGNAL = millis() + random(2000, 4000);
                 CURRENT_ROUND += 1;
